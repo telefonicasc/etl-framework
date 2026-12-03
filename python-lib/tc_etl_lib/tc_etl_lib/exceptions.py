@@ -25,6 +25,8 @@ Exceptions handling for Python.
 import requests
 from typing import Any, Optional
 
+SENSITIVE_HEADERS = frozenset({"x-auth-token", "authorization"})
+
 class FetchError(Exception):
     """
     FetchError encapsulates all parameters of an HTTP request and the erroneous response.
@@ -46,5 +48,13 @@ class FetchError(Exception):
         self.headers = headers
         self.body = body
 
+    def _sanitized_headers(self) -> Optional[Any]:
+        if isinstance(self.headers, dict):
+            return {
+                key: "****" if str(key).lower() in SENSITIVE_HEADERS else value
+                for key, value in self.headers.items()
+            }
+        return self.headers
+
     def __str__(self) -> str:
-        return f"Failed to {self.method} {self.url} (headers: {self.headers}, params: {self.params}, body: {self.body}): [{self.response.status_code}] {self.response.text}"
+        return f"Failed to {self.method} {self.url} (headers: {self._sanitized_headers()}, params: {self.params}, body: {self.body}): [{self.response.status_code}] {self.response.text}"

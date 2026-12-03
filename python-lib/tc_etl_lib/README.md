@@ -602,6 +602,8 @@ TOTAL                        403    221    45%
 
 ## Changelog
 
+- Fix: mask sensitive headers (`X-Auth-Token`, `Authorization`) in `FetchError.__str__` to avoid exposing tokens in logs
+
 0.22.0 (November 16th, 2026)
 
 - Add: get_subscriptions function to retrieve subscriptions with internal pagination.
